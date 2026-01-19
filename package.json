@@ -1,0 +1,73 @@
+{
+  "name": "vibe-underscores",
+  "displayName": "Vibe Underscores",
+  "description": "Replicates ESS underscore cycling for R assignment operators.",
+  "version": "0.1.0",
+  "publisher": "will",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Keymaps"
+  ],
+  "activationEvents": [
+    "onLanguage:r",
+    "onLanguage:rmd"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "rmd",
+        "extensions": [
+          ".Rmd"
+        ],
+        "aliases": [
+          "R Markdown"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "vibe-underscores.smartUnderscore",
+        "title": "Smart Underscore"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "vibe-underscores.smartUnderscore",
+        "key": "shift+-",
+        "when": "editorTextFocus && (editorLangId == 'r' || editorLangId == 'rmd')"
+      },
+      {
+        "command": "vibe-underscores.smartUnderscore",
+        "key": "_",
+        "when": "editorTextFocus && (editorLangId == 'r' || editorLangId == 'rmd')"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.0.0",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "16.x",
+    "@types/vscode": "^1.75.0",
+    "@typescript-eslint/eslint-plugin": "^5.45.0",
+    "@typescript-eslint/parser": "^5.45.0",
+    "@vscode/test-electron": "^2.2.0",
+    "@vscode/vsce": "^3.7.1",
+    "eslint": "^8.28.0",
+    "glob": "^8.0.3",
+    "mocha": "^10.1.0",
+    "typescript": "^4.9.3"
+  }
+}

@@ -1,0 +1,115 @@
+import * as vscode from 'vscode';
+
+export function activate(context: vscode.ExtensionContext) {
+    let disposable = vscode.commands.registerCommand('vibe-underscores.smartUnderscore', async () => {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) {
+            return;
+        }
+
+        const document = editor.document;
+        const selection = editor.selection;
+        const position = selection.active;
+
+        if (document.languageId === 'rmd' && !isInRChunk(document, position)) {
+            await editor.edit(editBuilder => {
+                editBuilder.insert(position, "_");
+            });
+            return;
+        }
+
+        if (isInsideString(document, position)) {
+            await editor.edit(editBuilder => {
+                editBuilder.insert(position, "_");
+            });
+            return;
+        }
+
+        const line = document.lineAt(position.line).text;
+        const prefix = line.substring(0, position.character);
+
+        if (position.character >= 4 && prefix.endsWith(' <- ')) {
+            const range = new vscode.Range(position.translate(0, -4), position);
+            await editor.edit(editBuilder => {
+                editBuilder.replace(range, ' -> ');
+            });
+        } else if (position.character >= 4 && prefix.endsWith(' -> ')) {
+            const range = new vscode.Range(position.translate(0, -4), position);
+            await editor.edit(editBuilder => {
+                editBuilder.replace(range, '_');
+            });
+        } else if (position.character >= 1 && prefix.endsWith('_')) {
+            const range = new vscode.Range(position.translate(0, -1), position);
+            await editor.edit(editBuilder => {
+                editBuilder.replace(range, ' <- ');
+            });
+        } else {
+            await editor.edit(editBuilder => {
+                editBuilder.insert(position, ' <- ');
+            });
+        }
+    });
+
+    context.subscriptions.push(disposable);
+}
+
+function isInRChunk(document: vscode.TextDocument, position: vscode.Position): boolean {
+    const text = document.getText(new vscode.Range(new vscode.Position(0, 0), position));
+    const lines = text.split('\n');
+    let inChunk = false;
+
+    for (const line of lines) {
+        if (line.trim().startsWith('```{r')) {
+            inChunk = true;
+        } else if (line.trim().startsWith('```')) {
+            inChunk = false;
+        }
+    }
+
+    return inChunk;
+}
+
+function isInsideString(document: vscode.TextDocument, position: vscode.Position): boolean {
+    const text = document.getText(new vscode.Range(new vscode.Position(0, 0), position));
+    let inDoubleQuote = false;
+    let inSingleQuote = false;
+    let inComment = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+
+        if (inComment) {
+            if (char === '\n') {
+                inComment = false;
+            }
+            continue;
+        }
+
+        if (char === '\\') {
+            i++;
+            continue;
+        }
+
+        if (inDoubleQuote) {
+            if (char === '"') {
+                inDoubleQuote = false;
+            }
+        } else if (inSingleQuote) {
+            if (char === "'") {
+                inSingleQuote = false;
+            }
+        } else {
+            if (char === '"') {
+                inDoubleQuote = true;
+            } else if (char === "'") {
+                inSingleQuote = true;
+            } else if (char === '#') {
+                inComment = true;
+            }
+        }
+    }
+
+    return inDoubleQuote || inSingleQuote;
+}
+
+export function deactivate() { }

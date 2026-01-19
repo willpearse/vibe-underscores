@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Build output
+out/
+dist/
+
+# Test artifacts
+.vscode-test/
+*.log
+
+# Built extension packages
+*.vsix
