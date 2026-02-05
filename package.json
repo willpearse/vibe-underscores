@@ -1,9 +1,10 @@
 {
   "name": "joi-vscode",
   "displayName": "joi-vscode",
-  "description": "Replicates ESS underscore cycling for R assignment operators.",
-  "version": "0.1.0",
-  "publisher": "will",
+  "description": "Will Pearse's vibe-coded VSCode preferences",
+  "version": "0.2.0",
+  "publisher": "Will Pearse",
+  "repository": "https://github.com/willpearse/joi-vscode",
   "engines": {
     "vscode": "^1.75.0"
   },
