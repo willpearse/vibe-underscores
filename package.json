@@ -72,7 +72,7 @@
         "command": "cursorMove",
         "key": "ctrl+up",
         "args": {
-          "to": "paragraphUp",
+          "to": "prevBlankLine",
           "by": "line"
         },
         "when": "editorTextFocus && config.joi-vscode.paragraphNavigation.enabled"
@@ -81,7 +81,7 @@
         "command": "cursorMove",
         "key": "ctrl+down",
         "args": {
-          "to": "paragraphDown",
+          "to": "nextBlankLine",
           "by": "line"
         },
         "when": "editorTextFocus && config.joi-vscode.paragraphNavigation.enabled"

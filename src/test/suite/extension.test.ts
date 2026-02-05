@@ -107,12 +107,21 @@ suite('Extension Test Suite', () => {
 
         editor.selection = new vscode.Selection(0, 0, 0, 0);
 
-        // Just verify the command can be called without error
-        await vscode.commands.executeCommand('cursorMove', { to: 'paragraphDown', by: 'line' });
-        console.log(`Command 'cursorMove' to 'paragraphDown' executed. Active line: ${editor.selection.active.line}`);
+        // Move down to next paragraph (should land on line 2: "Para 2" or line 1 which is blank)
+        // VS Code's nextBlankLine typically moves to the next blank line or the end.
+        // Let's test the specific behaviour.
+        await vscode.commands.executeCommand('cursorMove', { to: 'nextBlankLine', by: 'line' });
+        // In "Para 1\n\nPara 2", line 0 is "Para 1", line 1 is "", line 2 is "Para 2".
+        // nextBlankLine from line 0 should go to line 1.
+        assert.strictEqual(editor.selection.active.line, 1, 'Should move to next blank line');
 
-        await vscode.commands.executeCommand('cursorMove', { to: 'paragraphUp', by: 'line' });
-        console.log(`Command 'cursorMove' to 'paragraphUp' executed. Active line: ${editor.selection.active.line}`);
+        await vscode.commands.executeCommand('cursorMove', { to: 'nextBlankLine', by: 'line' });
+        // From line 1, next blank line is line 3.
+        assert.strictEqual(editor.selection.active.line, 3, 'Should move to next blank line (line 3)');
+
+        await vscode.commands.executeCommand('cursorMove', { to: 'prevBlankLine', by: 'line' });
+        // From line 3, prev blank line is line 1.
+        assert.strictEqual(editor.selection.active.line, 1, 'Should move back to prev blank line (line 1)');
     });
 
     test('Word Wrap Toggle', async function () {
