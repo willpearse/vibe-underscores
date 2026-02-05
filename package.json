@@ -45,6 +45,16 @@
           "type": "boolean",
           "default": true,
           "description": "Enable ctrl+up and ctrl+down for paragraph navigation."
+        },
+        "joi-vscode.paragraphSelection.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable shift+ctrl+up and shift+ctrl+down for selecting text across paragraphs."
+        },
+        "joi-vscode.recenter.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable ctrl+alt+l for cycling the current line through the middle and top of the screen."
         }
       }
     },
@@ -55,6 +65,10 @@
       {
         "command": "joi-vscode.smartUnderscore",
         "title": "Smart Underscore"
+      },
+      {
+        "command": "joi-vscode.recenter",
+        "title": "Recenter Cycle (Middle, Top)"
       }
     ],
     "keybindings": [
@@ -85,6 +99,31 @@
           "by": "line"
         },
         "when": "editorTextFocus && config.joi-vscode.paragraphNavigation.enabled"
+      },
+      {
+        "command": "cursorMove",
+        "key": "shift+ctrl+up",
+        "args": {
+          "to": "prevBlankLine",
+          "by": "line",
+          "select": true
+        },
+        "when": "editorTextFocus && config.joi-vscode.paragraphSelection.enabled"
+      },
+      {
+        "command": "cursorMove",
+        "key": "shift+ctrl+down",
+        "args": {
+          "to": "nextBlankLine",
+          "by": "line",
+          "select": true
+        },
+        "when": "editorTextFocus && config.joi-vscode.paragraphSelection.enabled"
+      },
+      {
+        "command": "joi-vscode.recenter",
+        "key": "ctrl+alt+l",
+        "when": "editorTextFocus && config.joi-vscode.recenter.enabled"
       }
     ]
   },

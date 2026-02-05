@@ -144,4 +144,47 @@ suite('Extension Test Suite', () => {
             await editorConfig.update('wordWrap', initialWordWrap, vscode.ConfigurationTarget.Global);
         }
     });
+
+    test('Paragraph Selection (Shift+Ctrl+Up/Down)', async () => {
+        const content = 'Para 1\n\nPara 2\n\nPara 3';
+        const doc = await vscode.workspace.openTextDocument({ language: 'plaintext', content });
+        const editor = await vscode.window.showTextDocument(doc);
+
+        editor.selection = new vscode.Selection(0, 0, 0, 0);
+
+        // Select down
+        await vscode.commands.executeCommand('cursorMove', { to: 'nextBlankLine', by: 'line', select: true });
+        assert.strictEqual(editor.selection.active.line, 1);
+        assert.strictEqual(editor.selection.anchor.line, 0);
+        assert.strictEqual(editor.selection.isEmpty, false);
+
+        // Select down more
+        await vscode.commands.executeCommand('cursorMove', { to: 'nextBlankLine', by: 'line', select: true });
+        assert.strictEqual(editor.selection.active.line, 3);
+        assert.strictEqual(editor.selection.anchor.line, 0);
+
+        // Select up (back to Para 1)
+        await vscode.commands.executeCommand('cursorMove', { to: 'prevBlankLine', by: 'line', select: true });
+        assert.strictEqual(editor.selection.active.line, 1);
+    });
+
+    test('Recenter Cycling Logic', async () => {
+        const content = 'Line 1\nLine 2\nLine 3\nLine 4\nLine 5';
+        const doc = await vscode.workspace.openTextDocument({ language: 'plaintext', content });
+        const editor = await vscode.window.showTextDocument(doc);
+
+        editor.selection = new vscode.Selection(2, 0, 2, 0); // Line 3
+
+        // We can't easily verify the actual scroll position in tests (revealRange is async and side-effect heavy)
+        // but we can verify that the command executes and internal state logic doesn't crash.
+        await vscode.commands.executeCommand('joi-vscode.recenter');
+        await vscode.commands.executeCommand('joi-vscode.recenter');
+        await vscode.commands.executeCommand('joi-vscode.recenter');
+
+        // Change line and verify it still works (resets cycle internal to implementation)
+        editor.selection = new vscode.Selection(0, 0, 0, 0);
+        await vscode.commands.executeCommand('joi-vscode.recenter');
+
+        assert.ok(true, 'Recenter command executed without error');
+    });
 });

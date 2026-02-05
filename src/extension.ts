@@ -1,5 +1,8 @@
 import * as vscode from 'vscode';
 
+let recenterState = 0; // 0: Middle, 1: Top
+let lastRecenterActiveLine = -1;
+
 export function activate(context: vscode.ExtensionContext) {
     let disposable = vscode.commands.registerCommand('joi-vscode.smartUnderscore', async () => {
         const config = vscode.workspace.getConfiguration('joi-vscode');
@@ -59,6 +62,35 @@ export function activate(context: vscode.ExtensionContext) {
     });
 
     context.subscriptions.push(disposable);
+
+    context.subscriptions.push(vscode.commands.registerCommand('joi-vscode.recenter', async () => {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) {
+            return;
+        }
+
+        const position = editor.selection.active;
+        const currentLine = position.line;
+
+        // Reset cycle if we moved to a different line
+        if (currentLine !== lastRecenterActiveLine) {
+            recenterState = 0;
+            lastRecenterActiveLine = currentLine;
+        }
+
+        const range = new vscode.Range(position, position);
+
+        switch (recenterState) {
+            case 0:
+                editor.revealRange(range, vscode.TextEditorRevealType.InCenter);
+                recenterState = 1;
+                break;
+            case 1:
+                editor.revealRange(range, vscode.TextEditorRevealType.AtTop);
+                recenterState = 0;
+                break;
+        }
+    }));
 
     // Initial word wrap setup
     updateWordWrap();
