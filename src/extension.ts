@@ -1,7 +1,15 @@
 import * as vscode from 'vscode';
 
 export function activate(context: vscode.ExtensionContext) {
-    let disposable = vscode.commands.registerCommand('vibe-underscores.smartUnderscore', async () => {
+    let disposable = vscode.commands.registerCommand('joi-vscode.smartUnderscore', async () => {
+        const config = vscode.workspace.getConfiguration('joi-vscode');
+        if (!config.get('smartUnderscore.enabled')) {
+            // If disabled, just insert a regular underscore (or do nothing if keybinding handled it)
+            // Since keybinding 'when' clause handles it, this is a fallback for command palette.
+            await vscode.commands.executeCommand('type', { text: '_' });
+            return;
+        }
+
         const editor = vscode.window.activeTextEditor;
         if (!editor) {
             return;
@@ -51,6 +59,24 @@ export function activate(context: vscode.ExtensionContext) {
     });
 
     context.subscriptions.push(disposable);
+
+    // Initial word wrap setup
+    updateWordWrap();
+
+    // Listen for configuration changes
+    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => {
+        if (e.affectsConfiguration('joi-vscode.wordWrap.enabled')) {
+            updateWordWrap();
+        }
+    }));
+}
+
+function updateWordWrap() {
+    const config = vscode.workspace.getConfiguration('joi-vscode');
+    const wordWrapEnabled = config.get('wordWrap.enabled');
+
+    // Set the global editor word wrap based on our toggle
+    vscode.workspace.getConfiguration('editor').update('wordWrap', wordWrapEnabled ? 'on' : 'off', vscode.ConfigurationTarget.Global);
 }
 
 function isInRChunk(document: vscode.TextDocument, position: vscode.Position): boolean {

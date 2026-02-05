@@ -1,6 +1,6 @@
 {
-  "name": "vibe-underscores",
-  "displayName": "Vibe Underscores",
+  "name": "joi-vscode",
+  "displayName": "joi-vscode",
   "description": "Replicates ESS underscore cycling for R assignment operators.",
   "version": "0.1.0",
   "publisher": "will",
@@ -28,22 +28,63 @@
         ]
       }
     ],
+    "configuration": {
+      "title": "joi-vscode",
+      "properties": {
+        "joi-vscode.smartUnderscore.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable smart underscore cycling for R assignment operators."
+        },
+        "joi-vscode.wordWrap.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable word wrap by default for all documents."
+        },
+        "joi-vscode.paragraphNavigation.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable ctrl+up and ctrl+down for paragraph navigation."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "editor.wordWrap": "on"
+    },
     "commands": [
       {
-        "command": "vibe-underscores.smartUnderscore",
+        "command": "joi-vscode.smartUnderscore",
         "title": "Smart Underscore"
       }
     ],
     "keybindings": [
       {
-        "command": "vibe-underscores.smartUnderscore",
+        "command": "joi-vscode.smartUnderscore",
         "key": "shift+-",
-        "when": "editorTextFocus && (editorLangId == 'r' || editorLangId == 'rmd')"
+        "when": "editorTextFocus && config.joi-vscode.smartUnderscore.enabled && (editorLangId == 'r' || editorLangId == 'rmd')"
       },
       {
-        "command": "vibe-underscores.smartUnderscore",
+        "command": "joi-vscode.smartUnderscore",
         "key": "_",
-        "when": "editorTextFocus && (editorLangId == 'r' || editorLangId == 'rmd')"
+        "when": "editorTextFocus && config.joi-vscode.smartUnderscore.enabled && (editorLangId == 'r' || editorLangId == 'rmd')"
+      },
+      {
+        "command": "cursorMove",
+        "key": "ctrl+up",
+        "args": {
+          "to": "paragraphUp",
+          "by": "line"
+        },
+        "when": "editorTextFocus && config.joi-vscode.paragraphNavigation.enabled"
+      },
+      {
+        "command": "cursorMove",
+        "key": "ctrl+down",
+        "args": {
+          "to": "paragraphDown",
+          "by": "line"
+        },
+        "when": "editorTextFocus && config.joi-vscode.paragraphNavigation.enabled"
       }
     ]
   },
