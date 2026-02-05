@@ -3,7 +3,7 @@
   "displayName": "joi-vscode",
   "description": "Will Pearse's vibe-coded VSCode preferences",
   "version": "0.2.0",
-  "publisher": "Will Pearse",
+  "publisher": "WillPearse",
   "repository": "https://github.com/willpearse/joi-vscode",
   "engines": {
     "vscode": "^1.75.0"
