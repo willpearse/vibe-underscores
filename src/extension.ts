@@ -1,5 +1,8 @@
 import * as vscode from 'vscode';
 
+let lastTerminalAction: 'assignment' | 'underscore' | 'none' = 'none';
+let lastTerminalName: string | undefined = undefined;
+
 let recenterState = 0; // 0: Middle, 1: Top
 let lastRecenterActiveLine = -1;
 
@@ -7,13 +10,19 @@ export function activate(context: vscode.ExtensionContext) {
     let disposable = vscode.commands.registerCommand('joi-vscode.smartUnderscore', async () => {
         const config = vscode.workspace.getConfiguration('joi-vscode');
         if (!config.get('smartUnderscore.enabled')) {
-            // If disabled, just insert a regular underscore (or do nothing if keybinding handled it)
-            // Since keybinding 'when' clause handles it, this is a fallback for command palette.
             await vscode.commands.executeCommand('type', { text: '_' });
             return;
         }
 
         const editor = vscode.window.activeTextEditor;
+        const terminal = vscode.window.activeTerminal;
+
+        // Handle Terminal
+        if (!editor && terminal && isRTerminal(terminal)) {
+            handleTerminalSmartUnderscore(terminal);
+            return;
+        }
+
         if (!editor) {
             return;
         }
@@ -40,11 +49,6 @@ export function activate(context: vscode.ExtensionContext) {
         const prefix = line.substring(0, position.character);
 
         if (position.character >= 4 && prefix.endsWith(' <- ')) {
-            const range = new vscode.Range(position.translate(0, -4), position);
-            await editor.edit(editBuilder => {
-                editBuilder.replace(range, ' -> ');
-            });
-        } else if (position.character >= 4 && prefix.endsWith(' -> ')) {
             const range = new vscode.Range(position.translate(0, -4), position);
             await editor.edit(editBuilder => {
                 editBuilder.replace(range, '_');
@@ -109,6 +113,37 @@ function updateWordWrap() {
 
     // Set the global editor word wrap based on our toggle
     vscode.workspace.getConfiguration('editor').update('wordWrap', wordWrapEnabled ? 'on' : 'off', vscode.ConfigurationTarget.Global);
+}
+
+export function handleTerminalSmartUnderscore(terminal: vscode.Terminal) {
+    if (lastTerminalName !== terminal.name) {
+        lastTerminalAction = 'none';
+        lastTerminalName = terminal.name;
+    }
+
+    if (lastTerminalAction === 'assignment') {
+        // Revert ' <- ' to '_' (4 backspaces + '_')
+        terminal.sendText('\b\b\b\b_', false);
+        lastTerminalAction = 'underscore';
+    } else if (lastTerminalAction === 'underscore') {
+        // Revert '_' to ' <- ' (1 backspace + ' <- ')
+        terminal.sendText('\b <- ', false);
+        lastTerminalAction = 'assignment';
+    } else {
+        // Default: insert ' <- '
+        terminal.sendText(' <- ', false);
+        lastTerminalAction = 'assignment';
+    }
+}
+
+export function resetTerminalState() {
+    lastTerminalAction = 'none';
+    lastTerminalName = undefined;
+}
+
+function isRTerminal(terminal: vscode.Terminal): boolean {
+    const name = terminal.name.toLowerCase();
+    return name === 'r' || name.includes('r interactive') || name.startsWith('r:');
 }
 
 function isInRChunk(document: vscode.TextDocument, position: vscode.Position): boolean {

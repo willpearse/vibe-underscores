@@ -1,5 +1,6 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
+import { handleTerminalSmartUnderscore, resetTerminalState } from '../../extension';
 
 suite('Extension Test Suite', () => {
     vscode.window.showInformationMessage('Start all tests.');
@@ -22,14 +23,9 @@ suite('Extension Test Suite', () => {
         // 2. Second press
         await vscode.commands.executeCommand('joi-vscode.smartUnderscore');
         moveCursorToEnd();
-        assert.strictEqual(doc.getText(), ' -> ');
-
-        // 3. Third press
-        await vscode.commands.executeCommand('joi-vscode.smartUnderscore');
-        moveCursorToEnd();
         assert.strictEqual(doc.getText(), '_');
 
-        // 4. Fourth press (cycle back)
+        // 3. Third press (cycle back)
         await vscode.commands.executeCommand('joi-vscode.smartUnderscore');
         moveCursorToEnd();
         assert.strictEqual(doc.getText(), ' <- ');
@@ -166,6 +162,55 @@ suite('Extension Test Suite', () => {
         // Select up (back to Para 1)
         await vscode.commands.executeCommand('cursorMove', { to: 'prevBlankLine', by: 'line', select: true });
         assert.strictEqual(editor.selection.active.line, 1);
+    });
+
+    test('Terminal Smart Underscore Cycling', async () => {
+        resetTerminalState();
+        const sentTexts: string[] = [];
+        const mockTerminal = {
+            name: 'R Interactive',
+            sendText: (text: string, addNewLine?: boolean) => {
+                sentTexts.push(text);
+            }
+        } as any as vscode.Terminal;
+
+        // 1. First press
+        handleTerminalSmartUnderscore(mockTerminal);
+        assert.strictEqual(sentTexts[0], ' <- ');
+
+        // 2. Second press
+        handleTerminalSmartUnderscore(mockTerminal);
+        assert.strictEqual(sentTexts[1], '\b\b\b\b_');
+
+        // 3. Third press
+        handleTerminalSmartUnderscore(mockTerminal);
+        assert.strictEqual(sentTexts[2], '\b <- ');
+
+        // 4. Fourth press (cycle back to underscore)
+        handleTerminalSmartUnderscore(mockTerminal);
+        assert.strictEqual(sentTexts[3], '\b\b\b\b_');
+    });
+
+    test('Terminal State Reset on Name Change', async () => {
+        resetTerminalState();
+        const sentTexts: string[] = [];
+        const mockTerminal1 = {
+            name: 'R Interactive 1',
+            sendText: (text: string) => sentTexts.push(text)
+        } as any as vscode.Terminal;
+
+        const mockTerminal2 = {
+            name: 'R Interactive 2',
+            sendText: (text: string) => sentTexts.push(text)
+        } as any as vscode.Terminal;
+
+        // Press in terminal 1
+        handleTerminalSmartUnderscore(mockTerminal1);
+        assert.strictEqual(sentTexts[0], ' <- ');
+
+        // Press in terminal 2 (should reset and start with ' <- ' again)
+        handleTerminalSmartUnderscore(mockTerminal2);
+        assert.strictEqual(sentTexts[1], ' <- ');
     });
 
     test('Recenter Cycling Logic', async () => {

@@ -84,6 +84,16 @@
         "when": "editorTextFocus && config.joi-vscode.smartUnderscore.enabled && (editorLangId == 'r' || editorLangId == 'rmd')"
       },
       {
+        "command": "joi-vscode.smartUnderscore",
+        "key": "shift+-",
+        "when": "terminalFocus && config.joi-vscode.smartUnderscore.enabled"
+      },
+      {
+        "command": "joi-vscode.smartUnderscore",
+        "key": "_",
+        "when": "terminalFocus && config.joi-vscode.smartUnderscore.enabled"
+      },
+      {
         "command": "cursorMove",
         "key": "ctrl+up",
         "args": {
